@@ -2,101 +2,116 @@ const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSLnw4xkPz5n_pk
 
 let dados = [];
 
-/* =========================
-   CARREGA A PLANILHA
-========================= */
+/* CARREGAR PLANILHA */
 fetch(CSV_URL)
-  .then(res => res.text())
+  .then(r => r.text())
   .then(text => {
-    const linhas = text.split("\n");
-
-    dados = linhas
+    dados = text.split("\n")
       .map(l => l.split(","))
       .filter(c =>
-        c.length === 4 &&          // precisa ter 4 colunas
-        c[0].trim() !== "Data" &&  // ignora cabeçalho
-        c[0].includes("/")         // garante que é data
+        c.length === 4 &&
+        c[0] !== "Data" &&
+        c[0].includes("/")
       )
       .map(c => ({
         data: c[0].trim(),
-        diaMotorista: c[1].trim(),
-        noiteMotorista: c[2].trim(),
+        dia: c[1].trim(),
+        noite: c[2].trim(),
         folga: c[3].trim()
       }));
 
     mostrarHoje();
-  })
-  .catch(err => console.error("Erro ao carregar CSV:", err));
+  });
 
-/* =========================
-   MOSTRA QUEM TRABALHA HOJE
-========================= */
+/* HOJE */
 function mostrarHoje() {
   const hoje = new Date().toLocaleDateString("pt-BR");
   const d = dados.find(x => x.data === hoje);
 
-  document.getElementById("hojeDia").innerText = d ? d.diaMotorista : "---";
-  document.getElementById("hojeNoite").innerText = d ? d.noiteMotorista : "---";
+  document.getElementById("hojeDia").innerText = d ? d.dia : "---";
+  document.getElementById("hojeNoite").innerText = d ? d.noite : "---";
 }
 
-/* =========================
-   LOGIN
-========================= */
+/* LOGIN */
 function login() {
-  const motorista = document.getElementById("motorista").value;
-  const senha = document.getElementById("senha").value;
+  const motorista = motoristaEl.value;
+  const senha = senhaEl.value;
 
   if (!motorista || senha !== "1234") {
-    alert("Motorista ou senha inválidos");
+    alert("Dados inválidos");
     return;
   }
 
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("escala").classList.remove("hidden");
+  localStorage.setItem("motorista", motorista);
 
-  document.getElementById("titulo").innerText = `Escala de ${motorista}`;
+  loginEl.classList.add("hidden");
+  escalaEl.classList.remove("hidden");
 
-  const mes = new Date().toLocaleString("pt-BR", {
+  tituloEl.innerText = `Escala de ${motorista}`;
+
+  mesEl.innerText = new Date().toLocaleString("pt-BR", {
     month: "long",
     year: "numeric"
   });
-  document.getElementById("mes").innerText = mes;
 
-  const lista = document.getElementById("lista");
-  lista.innerHTML = "";
+  listaEl.innerHTML = "";
+
+  const hoje = new Date().toLocaleDateString("pt-BR");
 
   dados.forEach(d => {
     let turno = "💤 Folga";
+    let classe = "dia-folga";
 
-    if (d.diaMotorista === motorista) turno = "☀️ Dia";
-    if (d.noiteMotorista === motorista) turno = "🌙 Noite";
+    if (d.dia === motorista) {
+      turno = "☀️ Dia";
+      classe = "dia-dia";
+    }
+    if (d.noite === motorista) {
+      turno = "🌙 Noite";
+      classe = "dia-noite";
+    }
 
     const div = document.createElement("div");
-    div.className = "dia";
+    div.className = `dia ${classe} ${d.data === hoje ? "hoje" : ""}`;
     div.innerText = `${d.data} - ${turno}`;
+    listaEl.appendChild(div);
 
-    lista.appendChild(div);
+    if (d.data === hoje) {
+      avisoHoje.innerText = `Hoje você trabalha: ${turno}`;
+    }
   });
 }
 
-/* =========================
-   LOGOUT
-========================= */
+/* LOGOUT */
 function logout() {
+  localStorage.clear();
   location.reload();
 }
 
-/* =========================
-   MOSTRAR / OCULTAR SENHA
-========================= */
-document.getElementById("verSenha").onclick = () => {
-  const s = document.getElementById("senha");
-  s.type = s.type === "password" ? "text" : "password";
+/* SENHA */
+verSenha.onclick = () => {
+  senhaEl.type = senhaEl.type === "password" ? "text" : "password";
 };
 
-/* =========================
-   MODO CLARO / ESCURO
-========================= */
+/* MODO ESCURO */
 function toggleModo() {
   document.body.classList.toggle("dark");
+  localStorage.setItem("dark", document.body.classList.contains("dark"));
 }
+
+/* AUTO */
+const loginEl = document.getElementById("login");
+const escalaEl = document.getElementById("escala");
+const motoristaEl = document.getElementById("motorista");
+const senhaEl = document.getElementById("senha");
+const listaEl = document.getElementById("lista");
+const tituloEl = document.getElementById("titulo");
+const mesEl = document.getElementById("mes");
+const avisoHoje = document.getElementById("avisoHoje");
+
+if (localStorage.getItem("dark")) {
+  document.body.classList.add("dark");
+}
+
+const ultimo = localStorage.getItem("motorista");
+if (ultimo) motoristaEl.value = ultimo;
