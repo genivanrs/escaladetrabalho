@@ -115,3 +115,7 @@ if (localStorage.getItem("dark")) {
 
 const ultimo = localStorage.getItem("motorista");
 if (ultimo) motoristaEl.value = ultimo;
+
+function baixarEscala() {
+  window.print();
+}
