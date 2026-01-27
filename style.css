@@ -1,0 +1,113 @@
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #1b3d2f;
+}
+
+body.light {
+  background: #1b3d2f;
+}
+
+body.dark {
+  background: #0f1f18;
+}
+
+.app {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.card {
+  background: #ffffff;
+  width: 100%;
+  max-width: 380px;
+  padding: 20px;
+  border-radius: 18px;
+  text-align: center;
+}
+
+body.dark .card {
+  background: #1e1e1e;
+  color: #fff;
+}
+
+.logo {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: #2e7d32;
+  padding: 10px;
+}
+
+.animated {
+  animation: move 3s ease-in-out infinite;
+}
+
+@keyframes move {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(6px); }
+  100% { transform: translateX(0); }
+}
+
+select, input, button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
+
+button {
+  background: #2e7d32;
+  color: white;
+  border: none;
+  font-size: 18px;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.senha-box {
+  position: relative;
+}
+
+#verSenha {
+  position: absolute;
+  right: 12px;
+  top: 22px;
+  cursor: pointer;
+}
+
+.lista {
+  max-height: 400px;
+  overflow-y: auto;
+  text-align: left;
+  margin-top: 15px;
+}
+
+.dia {
+  padding: 10px;
+  border-bottom: 1px solid #ccc;
+}
+
+.hidden {
+  display: none;
+}
+
+.modo {
+  margin-top: 15px;
+  background: #555;
+}
+
+.hoje {
+  margin-top: 15px;
+  font-size: 14px;
+}

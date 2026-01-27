@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escala de Motoristas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="light">
+
+  <div class="app">
+
+    <!-- LOGIN -->
+    <div id="login" class="card">
+      <img src="carreta.png" class="logo animated">
+
+      <h1>Escala de Motoristas</h1>
+
+      <select id="motorista">
+        <option value="">Selecione o motorista</option>
+        <option value="Fabiano">Fabiano</option>
+        <option value="Junior">Junior</option>
+        <option value="Michael">Michael</option>
+      </select>
+
+      <div class="senha-box">
+        <input type="password" id="senha" placeholder="Senha">
+        <span id="verSenha">👁️</span>
+      </div>
+
+      <button onclick="login()">Entrar</button>
+
+      <div class="hoje">
+        <p><strong>Hoje</strong></p>
+        <p>☀️ Dia: <span id="hojeDia">---</span></p>
+        <p>🌙 Noite: <span id="hojeNoite">---</span></p>
+      </div>
+
+      <button class="modo" onclick="toggleModo()">🌗 Modo Claro / Escuro</button>
+    </div>
+
+    <!-- ESCALA -->
+    <div id="escala" class="card hidden">
+      <h2 id="titulo"></h2>
+      <p id="mes"></p>
+
+      <div id="lista" class="lista"></div>
+
+      <button onclick="logout()">Sair</button>
+    </div>
+
+  </div>
+
+<script src="script.js"></script>
+</body>
+</html>
