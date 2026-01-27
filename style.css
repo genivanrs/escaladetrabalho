@@ -134,3 +134,41 @@ body.dark .dia-folga { background: #555; color: #fff; }
   margin-top: 10px;
   font-weight: bold;
 }
+
+.topo-escala {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.baixar-pdf {
+  font-size: 22px;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 50%;
+  transition: background 0.3s;
+}
+
+.baixar-pdf:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+body.dark .baixar-pdf:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+@media print {
+  .baixar-pdf,
+  button,
+  .modo {
+    display: none;
+  }
+
+  body {
+    background: white;
+  }
+
+  .card {
+    box-shadow: none;
+    border-radius: 0;
+  }
+}
