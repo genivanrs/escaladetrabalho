@@ -1,52 +1,45 @@
 * {
   box-sizing: border-box;
-  font-family: 'Roboto', Arial, sans-serif;
+  font-family: Arial, sans-serif;
 }
 
 body {
   margin: 0;
   background: #1b3d2f;
-  color: #222;
 }
 
 body.dark {
   background: #0f1f18;
-  color: #fff;
 }
 
 .app {
-  min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
+  min-height: 100vh;
 }
 
 .card {
-  background: #fff;
+  background: #ffffff;
   width: 100%;
   max-width: 380px;
   padding: 20px;
-  border-radius: 20px;
+  border-radius: 18px;
   text-align: center;
+  position: relative;
 }
 
 body.dark .card {
   background: #1e1e1e;
-}
-
-.logo-container {
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  background: #2e7d32;
-  margin: 0 auto 10px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  color: #fff;
 }
 
 .logo {
-  width: 90px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #2e7d32;
+  padding: 12px;
 }
 
 .animated {
@@ -63,7 +56,7 @@ select, input, button {
   width: 100%;
   padding: 14px;
   margin-top: 10px;
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid #ccc;
   font-size: 16px;
 }
@@ -73,10 +66,6 @@ button {
   color: white;
   border: none;
   font-size: 18px;
-}
-
-button:hover {
-  opacity: 0.9;
 }
 
 .senha-box {
@@ -91,7 +80,7 @@ button:hover {
 }
 
 .lista {
-  max-height: 420px;
+  max-height: 400px;
   overflow-y: auto;
   text-align: left;
   margin-top: 15px;
@@ -99,22 +88,8 @@ button:hover {
 
 .dia {
   padding: 10px;
-  border-radius: 10px;
-  margin-bottom: 6px;
-  font-weight: bold;
+  border-bottom: 1px solid #ccc;
 }
-
-.dia.hoje {
-  border: 2px solid #ff9800;
-}
-
-.dia-dia { background: #c8e6c9; }
-.dia-noite { background: #bbdefb; }
-.dia-folga { background: #e0e0e0; }
-
-body.dark .dia-dia { background: #2e7d32; color: #fff; }
-body.dark .dia-noite { background: #1565c0; color: #fff; }
-body.dark .dia-folga { background: #555; color: #fff; }
 
 .hidden {
   display: none;
@@ -130,45 +105,47 @@ body.dark .dia-folga { background: #555; color: #fff; }
   font-size: 14px;
 }
 
-.aviso {
-  margin-top: 10px;
-  font-weight: bold;
-}
-
-.topo-escala {
-  display: flex;
-  justify-content: flex-end;
-}
-
 .baixar-pdf {
-  font-size: 22px;
-  cursor: pointer;
-  padding: 6px;
-  border-radius: 50%;
-  transition: background 0.3s;
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  background: none;
+  color: #2e7d32;
+  font-size: 24px;
 }
 
-.baixar-pdf:hover {
-  background: rgba(0, 0, 0, 0.1);
-}
-
-body.dark .baixar-pdf:hover {
-  background: rgba(255, 255, 255, 0.15);
-}
-
+/* 🖨️ IMPRESSÃO – SEM FOLHA EM BRANCO */
 @media print {
-  .baixar-pdf,
-  button,
-  .modo {
-    display: none;
+  @page {
+    size: A4;
+    margin: 10mm;
   }
 
   body {
     background: white;
   }
 
-  .card {
-    box-shadow: none;
-    border-radius: 0;
+  .app {
+    min-height: auto !important;
   }
+
+  .lista {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  button {
+    display: none !important;
+  }
+}
+
+.nav-mes {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.nav-mes button {
+  width: 48%;
+  font-size: 20px;
 }
