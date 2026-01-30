@@ -1,29 +1,115 @@
-const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSLnw4xkPz5n_pkWVxf7F4LgWdOWPa0sS1tgbqaZalzic5wA_L8WpMrmPkKtnoVu6JJW7uaTAWaMT_i/pub?output=csv";
+/* ============================
+   LINK BASE DA PLANILHA (SEU)
+============================ */
+
+const CSV_BASE =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSLnw4xkPz5n_pkWVxf7F4LgWdOWPa0sS1tgbqaZalzic5wA_L8WpMrmPkKtnoVu6JJW7uaTAWaMT_i/pub?output=csv&gid=";
+
+/* ============================
+   GIDS DAS ABAS (MESES)
+============================ */
+
+const GIDS = {
+  janeiro: 332114771,
+  fevereiro: 852768546,
+  marco: 361509763,
+  abril: 109074767,
+  maio: 243469289,
+  junho: 429681370,
+  julho: 1266364130,
+  agosto: 1190109477,
+  setembro: 1200948451,
+  outubro: 1402023896,
+  novembro: 880281626,
+  dezembro: 1217539109
+};
+
+const MESES = [
+  "janeiro","fevereiro","marco","abril","maio","junho",
+  "julho","agosto","setembro","outubro","novembro","dezembro"
+];
+
+/* ============================
+   VARIÁVEIS GLOBAIS
+============================ */
 
 let dados = [];
+let mesIndex = new Date().getMonth(); // mês atual
+let motoristaAtual = "";
 
-/* CARREGAR PLANILHA */
-fetch(CSV_URL)
-  .then(r => r.text())
-  .then(text => {
-    dados = text.split("\n")
-      .map(l => l.split(","))
-      .filter(c =>
-        c.length === 4 &&
-        c[0] !== "Data" &&
-        c[0].includes("/")
-      )
-      .map(c => ({
-        data: c[0].trim(),
-        dia: c[1].trim(),
-        noite: c[2].trim(),
-        folga: c[3].trim()
-      }));
+/* ============================
+   UTIL
+============================ */
 
-    mostrarHoje();
+function getCSVUrl(mes) {
+  return CSV_BASE + GIDS[mes];
+}
+
+/* ============================
+   CARREGAR MÊS
+============================ */
+
+function carregarMes() {
+  const mes = MESES[mesIndex];
+  const url = getCSVUrl(mes);
+
+  fetch(url)
+    .then(res => res.text())
+    .then(text => {
+      const linhas = text.split("\n").slice(1);
+
+      dados = linhas
+        .map(l => {
+          const c = l.split(",");
+          return {
+            data: c[0]?.trim(),
+            dia: c[1]?.trim(),
+            noite: c[2]?.trim(),
+            folga: c[3]?.trim()
+          };
+        })
+        .filter(d => d.data); // remove lixo
+
+      atualizarTituloMes();
+      mostrarHoje();
+
+      if (motoristaAtual) {
+        gerarEscala(motoristaAtual);
+      }
+    })
+    .catch(() => {
+      alert("Erro ao carregar a planilha do mês");
+    });
+}
+
+/* ============================
+   CONTROLE DE MÊS
+============================ */
+
+function mesAnterior() {
+  mesIndex = (mesIndex + 11) % 12;
+  carregarMes();
+}
+
+function mesProximo() {
+  mesIndex = (mesIndex + 1) % 12;
+  carregarMes();
+}
+
+function atualizarTituloMes() {
+  const data = new Date(new Date().getFullYear(), mesIndex);
+  const nomeMes = data.toLocaleString("pt-BR", {
+    month: "long",
+    year: "numeric"
   });
 
-/* HOJE */
+  document.getElementById("mes").innerText = nomeMes;
+}
+
+/* ============================
+   MOSTRAR QUEM TRABALHA HOJE
+============================ */
+
 function mostrarHoje() {
   const hoje = new Date().toLocaleDateString("pt-BR");
   const d = dados.find(x => x.data === hoje);
@@ -32,90 +118,81 @@ function mostrarHoje() {
   document.getElementById("hojeNoite").innerText = d ? d.noite : "---";
 }
 
-/* LOGIN */
+/* ============================
+   LOGIN
+============================ */
+
 function login() {
-  const motorista = motoristaEl.value;
-  const senha = senhaEl.value;
+  const motorista = document.getElementById("motorista").value;
+  const senha = document.getElementById("senha").value;
 
   if (!motorista || senha !== "1234") {
-    alert("Dados inválidos");
+    alert("Motorista ou senha inválidos");
     return;
   }
 
-  localStorage.setItem("motorista", motorista);
+  motoristaAtual = motorista;
 
-  loginEl.classList.add("hidden");
-  escalaEl.classList.remove("hidden");
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("escala").classList.remove("hidden");
 
-  tituloEl.innerText = `Escala de ${motorista}`;
+  document.getElementById("titulo").innerText = "Escala de " + motorista;
 
-  mesEl.innerText = new Date().toLocaleString("pt-BR", {
-    month: "long",
-    year: "numeric"
-  });
+  gerarEscala(motorista);
+}
 
-  listaEl.innerHTML = "";
+/* ============================
+   GERAR ESCALA DO MOTORISTA
+============================ */
 
-  const hoje = new Date().toLocaleDateString("pt-BR");
+function gerarEscala(motorista) {
+  const lista = document.getElementById("lista");
+  lista.innerHTML = "";
 
   dados.forEach(d => {
     let turno = "💤 Folga";
-    let classe = "dia-folga";
 
-    if (d.dia === motorista) {
-      turno = "☀️ Dia";
-      classe = "dia-dia";
-    }
-    if (d.noite === motorista) {
-      turno = "🌙 Noite";
-      classe = "dia-noite";
-    }
+    if (d.dia === motorista) turno = "☀️ Dia";
+    else if (d.noite === motorista) turno = "🌙 Noite";
 
     const div = document.createElement("div");
-    div.className = `dia ${classe} ${d.data === hoje ? "hoje" : ""}`;
-    div.innerText = `${d.data} - ${turno}`;
-    listaEl.appendChild(div);
-
-    if (d.data === hoje) {
-      avisoHoje.innerText = `Hoje você trabalha: ${turno}`;
-    }
+    div.className = "dia";
+    div.textContent = `${d.data} - ${turno}`;
+    lista.appendChild(div);
   });
 }
 
-/* LOGOUT */
+/* ============================
+   OUTROS
+============================ */
+
 function logout() {
-  localStorage.clear();
   location.reload();
 }
 
-/* SENHA */
-verSenha.onclick = () => {
-  senhaEl.type = senhaEl.type === "password" ? "text" : "password";
-};
-
-/* MODO ESCURO */
-function toggleModo() {
-  document.body.classList.toggle("dark");
-  localStorage.setItem("dark", document.body.classList.contains("dark"));
-}
-
-/* AUTO */
-const loginEl = document.getElementById("login");
-const escalaEl = document.getElementById("escala");
-const motoristaEl = document.getElementById("motorista");
-const senhaEl = document.getElementById("senha");
-const listaEl = document.getElementById("lista");
-const tituloEl = document.getElementById("titulo");
-const mesEl = document.getElementById("mes");
-const avisoHoje = document.getElementById("avisoHoje");
-
-if (localStorage.getItem("dark")) {
-  document.body.classList.add("dark");
-}
-
-const ultimo = localStorage.getItem("motorista");
-if (ultimo) motoristaEl.value = ultimo;
-
-function baixarEscala() {
+function baixarPDF() {
   window.print();
 }
+
+document.getElementById("verSenha").onclick = () => {
+  const s = document.getElementById("senha");
+  s.type = s.type === "password" ? "text" : "password";
+};
+
+function toggleModo() {
+  document.body.classList.toggle("dark");
+}
+
+/* ============================
+   PWA
+============================ */
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js");
+}
+
+/* ============================
+   INICIAR
+============================ */
+
+carregarMes();
