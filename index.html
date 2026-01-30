@@ -1,62 +1,66 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Escala de Motoristas</title>
-  <link rel="stylesheet" href="style.css" />
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div class="app">
+<!-- LOGIN -->
+<div id="login" class="card">
 
-  <!-- LOGIN -->
-  <div id="login" class="card">
-    <div class="logo-container">
-      <img src="carreta.png" class="logo animated" />
-    </div>
-
-    <h1>Escala de Motoristas</h1>
-
-    <select id="motorista">
-      <option value="">Selecione o motorista</option>
-      <option value="Fabiano">Fabiano</option>
-      <option value="Junior">Junior</option>
-      <option value="Michael">Michael</option>
-    </select>
-
-    <div class="senha-box">
-      <input type="password" id="senha" placeholder="Senha" />
-      <span id="verSenha">👁️</span>
-    </div>
-
-    <button onclick="login()">Entrar</button>
-
-    <div class="hoje">
-      <p><strong>Hoje</strong></p>
-      <p>☀️ Dia: <span id="hojeDia">---</span></p>
-      <p>🌙 Noite: <span id="hojeNoite">---</span></p>
-    </div>
-
-    <button class="modo" onclick="toggleModo()">🌗 Claro / Escuro</button>
+  <div class="logo">
+    <img src="carreta.png" alt="Carreta">
   </div>
 
-  <!-- ESCALA -->
-  <div id="escala" class="card hidden">
-    <div class="topo-escala">
-      <span class="baixar-pdf" onclick="baixarEscala()" title="Baixar PDF">
-        ⬇️
-      </span>
-    </div> 
+  <h1>Escala de Motoristas</h1>
 
+  <select id="motorista">
+    <option value="">Selecione</option>
+    <option>Fabiano</option>
+    <option>Junior</option>
+    <option>Michael</option>
+  </select>
+
+  <div class="senha-box">
+    <input type="password" id="senha" placeholder="Senha">
+    <span id="verSenha">👁️</span>
+  </div>
+
+  <button onclick="login()">Entrar</button>
+
+  <div class="hoje">
+    <strong>Hoje</strong><br>
+    ☀️ Dia: <span id="hojeDia">---</span><br>
+    🌙 Noite: <span id="hojeNoite">---</span>
+  </div>
+
+</div>
+
+<!-- ESCALA -->
+<div id="escala" class="hidden">
+
+  <header>
     <h2 id="titulo"></h2>
-    <p id="mes"></p>
-    <p id="avisoHoje" class="aviso"></p>
 
-    <div id="lista" class="lista"></div>
+    <div class="acoes">
+      <button onclick="toggleModo()">🌗</button>
+      <button onclick="baixarPDF()">⬇️</button>
+      <button onclick="logout()">🚪</button>
+    </div>
+  </header>
 
-    <button onclick="logout()">Sair</button>
+  <div class="mes-nav">
+    <button onclick="mesAnterior()">◀</button>
+    <span id="mes"></span>
+    <button onclick="mesProximo()">▶</button>
   </div>
+
+  <div id="lista" class="lista"></div>
 
 </div>
 
